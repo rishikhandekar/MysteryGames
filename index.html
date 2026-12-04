@@ -588,15 +588,20 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 let approved = {};                       // { day: [ {game, tier}, ... ] }
 const sheetReady = () => CONFIG.sheetUrl && !CONFIG.sheetUrl.includes('PASTE_');
 const approvedFor = d => (approved[d] || []).filter(a => a && a.game);
-async function loadApproved(){
-  if (!sheetReady()) return;
-  try {
-    const r = await fetch(CONFIG.sheetUrl + '?t=' + Date.now());
-    const j = await r.json();
-    approved = j && j.approved ? j.approved : {};
-  } catch (e) {}
+let approvedReady = null;
+function loadApproved(){
+  if (!sheetReady()) return Promise.resolve();
+  if (approvedReady) return approvedReady;
+  approvedReady = (async () => {
+    try {
+      const r = await fetch(CONFIG.sheetUrl + '?t=' + Date.now());
+      const j = await r.json();
+      approved = j && j.approved ? j.approved : {};
+    } catch (e) { approvedReady = null; }   // allow a retry on the next click
+  })();
+  return approvedReady;
 }
-const approvedReady = loadApproved();
+loadApproved();
 function tierOf(d){
   if (!dropByDay[d]) return null;
   if (expected.bestDays.includes(d)) return 'best';
@@ -755,10 +760,12 @@ function openExpected(d, cell){
   $('r-list').hidden = true; $('r-list').innerHTML = '';
   box.classList.toggle('shaking', !reducedMotion);
   const hasBase = !!tier && (expected.pickDays || []).includes(d);
-  const ap = approvedFor(d);
-  const hasList = hasBase || ap.length > 0;
+  let ap = approvedFor(d);
+  let hasList = hasBase || ap.length > 0;
   dlg.classList.toggle('solo', !hasList);
   dlg.showModal();
+  // wait for the sheet (max 5s) so the names are there on the very first click
+  const dataWait = Promise.race([loadApproved(), new Promise(r => setTimeout(r, 5000))]);
 
   setTimeout(() => {
     if (token !== revealToken) return;
@@ -768,8 +775,13 @@ function openExpected(d, cell){
   }, reducedMotion ? 0 : 1000);
   setTimeout(() => { if (token === revealToken) showCover(); }, reducedMotion ? 0 : 1500);
 
-  setTimeout(() => {
+  setTimeout(async () => {
     if (token !== revealToken) return;
+    await dataWait;
+    if (token !== revealToken) return;
+    ap = approvedFor(d);
+    hasList = hasBase || ap.length > 0;
+    dlg.classList.toggle('solo', !hasList);
     if (!hasList){
       $('r-title').textContent = 'No pick for this day';
       $('r-note').textContent = 'No expected game has been approved for this day yet.';
