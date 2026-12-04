@@ -206,8 +206,10 @@
   @media (max-width:560px){
     body{font-size:18px}
     .cal-head{flex-direction:column;align-items:flex-start}
-    .head-right{width:100%}
-    .sug-btn{flex:1 1 auto;justify-content:center}
+    .head-right{width:100%;gap:8px;flex-wrap:wrap}
+    .sug-btn{flex:0 0 auto;justify-content:center;font-size:12px;padding:6px 12px;gap:6px;border-radius:12px;box-shadow:0 3px 0 #8f1717}
+    .sug-btn svg{width:13px;height:13px}
+    .countdown{font-size:12px;padding:6px 12px;border-radius:12px}
     .cell{border-width:1.5px;border-radius:7px;aspect-ratio:1/1.3}
     .cell.live .badge{display:none}
     .cell .lbl{font-size:9px}
@@ -436,37 +438,14 @@ const CONFIG = {
     bestDays: [10, 24, 25, 31],   // best game days: AAA, AA or best indie
     indieFrom: 17,                // every other box from this day on is an indie pick
     // only these boxes open a list of guesses; every other box says "No pick for this day"
-    pickDays: [10],
+    pickDays: [],
     notes: {
       10: "Last year's opener was Hogwarts Legacy, a AAA game.",
       31: "Last year's final pair, free for a week, was Wildgate and Total War: Three Kingdoms."
     },
     // [name, genre]
-    best: {
-      AAA: [
-        ["Alan Wake 2", "Survival horror"], ["Red Dead Redemption 2", "Open-world western"],
-        ["Black Myth: Wukong", "Action RPG"], ["Death Stranding: Director's Cut", "Action adventure"],
-        ["Star Wars Jedi: Survivor", "Action adventure"], ["Marvel's Spider-Man Remastered", "Open-world action"],
-        ["Cyberpunk 2077", "Open-world RPG"], ["God of War", "Action adventure"], ["Metro Exodus", "Story shooter"]
-      ],
-      AA: [
-        ["Lies of P", "Soulslike"], ["Remnant II", "Co-op shooter"], ["Sifu", "Kung fu brawler"],
-        ["Atomic Heart", "Action shooter"], ["Hi-Fi Rush", "Rhythm action"], ["Ghostwire: Tokyo", "Action adventure"],
-        ["Mortal Shell", "Soulslike"], ["Chernobylite", "Survival horror"], ["Evil West", "Action shooter"]
-      ],
-      Indie: [
-        ["Hades II", "Roguelite"], ["Outer Wilds", "Exploration mystery"], ["Disco Elysium: The Final Cut", "Detective RPG"],
-        ["Cult of the Lamb", "Roguelite management"], ["Sea of Stars", "Turn-based RPG"], ["Tunic", "Action adventure"],
-        ["Celeste", "Precision platformer"], ["Hollow Knight", "Metroidvania"], ["Vampire Survivors", "Roguelite"]
-      ]
-    },
-    indiePool: [
-      ["Dredge", "Fishing horror"], ["Chants of Sennaar", "Language puzzle"], ["Katana ZERO", "Neo-noir action"],
-      ["Inscryption", "Deckbuilder horror"], ["The Case of the Golden Idol", "Detective puzzle"], ["Pizza Tower", "Platformer"],
-      ["Loop Hero", "Roguelite"], ["Signalis", "Survival horror"], ["Unpacking", "Cozy puzzle"],
-      ["Dorfromantik", "Puzzle builder"], ["Venba", "Cooking story"], ["Cocoon", "Puzzle adventure"],
-      ["Papers, Please", "Border thriller"], ["A Little to the Left", "Tidy-up puzzle"]
-    ]
+    best: { AAA: [], AA: [], Indie: [] },
+    indiePool: []
   }
 };
 
@@ -787,7 +766,7 @@ function openExpected(d, cell){
     if (token !== revealToken) return;
     if (!hasList){
       $('r-title').textContent = 'No pick for this day';
-      $('r-note').textContent = `Box ${d} has no expected tier.`;
+      $('r-note').textContent = 'No expected game has been approved for this day yet.';
       return;
     }
     let groups = [];
