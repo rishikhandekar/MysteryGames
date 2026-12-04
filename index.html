@@ -190,6 +190,8 @@
   dialog .list li{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:4px;padding:7px 10px;border-radius:8px;
     background:#fffaf0;font-size:14px;animation:itemin .25s steps(3) calc(var(--i) * 90ms) backwards}
   dialog .list li b{font-weight:800;color:#33241f}
+  dialog .list li.hot{background:#fff1b8;box-shadow:inset 0 0 0 3px #f6b21b}
+  dialog .list li.hot span{color:#8e5a00;font-weight:800}
   dialog .list li span{font-weight:600;font-size:12px;color:#8a7568;white-space:nowrap}
   @keyframes itemin{from{opacity:0;transform:translateX(-10px)}}
   .grp{display:inline-block;margin:8px 0 5px;padding:3px 9px;border-radius:6px;font-weight:800;font-size:12px;color:#33241f}
@@ -749,7 +751,7 @@ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 function listHTML(groups){
   return groups.map(g => { let i = 0; return (
     '<section class="gbox">' + (g.label ? `<span class="grp ${g.cls}">${g.label}</span>` : '') +
-    '<ul>' + g.items.map(([n, ge]) => `<li style="--i:${i++}"><b>${esc(n)}</b><span>${esc(ge)}</span></li>`).join('') + '</ul></section>'
+    '<ul>' + g.items.map(([n, ge, hot]) => `<li${hot ? ' class="hot"' : ''} style="--i:${i++}"><b>${esc(n)}</b><span>${esc(ge)}</span></li>`).join('') + '</ul></section>'
   ); }).join('');
 }
 
@@ -809,13 +811,14 @@ function openExpected(d, cell){
     }
     // add approved names at the top of their own section (AAA / AA / Indie)
     ['AAA', 'AA', 'Indie'].forEach(t => {
-      const mine = ap.filter(a => a.tier === t).map(a => [a.game, 'Approved pick']);
+      const mine = ap.filter(a => a.tier === t).map(a => [a.game, '\u2605 Approved pick', true]);
       if (!mine.length) return;
       const g2 = groups.find(x => x.cls === t);
       if (g2) g2.items = [...mine, ...g2.items.filter(it => !mine.some(m => m[0].toLowerCase() === it[0].toLowerCase()))];
       else groups.push({ label: t, cls: t, items: mine });
     });
     $('r-list').style.setProperty('--n', groups.length); $('r-list').innerHTML = listHTML(groups); $('r-list').hidden = false;
+    $('r-list').querySelectorAll('ul').forEach(u => { u.scrollTop = 0; });
     $('r-hint').textContent = ((expected.notes && expected.notes[d]) ? expected.notes[d] + ' ' : '') + 'These are guesses, not leaks.';
   }, reducedMotion ? 0 : 1700);
 }
