@@ -233,6 +233,12 @@
     font-family:var(--sans);font-weight:800;font-size:clamp(12px,1.8vw,15px);line-height:1.2;box-shadow:0 4px 0 #8f1717}
   .sug-btn:hover{transform:translateY(2px);box-shadow:0 2px 0 #8f1717}
   .sug-btn[aria-pressed="true"]{background:#33241f;box-shadow:0 4px 0 #000}
+  @media (max-width:560px){
+    .head-right{flex-wrap:nowrap;gap:8px;align-items:stretch;width:100%}
+    .sug-btn{flex:1 1 0;min-width:0;font-size:11px;line-height:1.2;padding:6px 8px;gap:5px;text-align:left;justify-content:center}
+    .sug-btn svg{flex:0 0 auto;width:12px;height:12px}
+    .countdown{flex:1 1 0;min-width:0;font-size:11px;line-height:1.3;padding:6px 8px;display:flex;align-items:center;justify-content:center}
+  }
   .pick-hint{margin:0 0 12px;padding:9px 14px;border-radius:12px;background:#fff0c2;border:2px solid #f6b21b;color:#5b3a00;font-weight:700;font-size:14px;text-align:center}
   .grid.picking .cell{transition:opacity .15s}
   .grid.picking .cell:not(.pickable){opacity:.2;filter:grayscale(.8);pointer-events:none}
