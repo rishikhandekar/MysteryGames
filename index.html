@@ -22,6 +22,39 @@
   "url": "https://mysterygames.live/"
 }
 </script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "What time do the Epic Games Mystery Games unlock in India?",
+      "acceptedAnswer": { "@type": "Answer", "text": "New mystery games unlock at 9:30 PM IST, which is 11 AM Eastern Time. This calendar shows a live countdown to the next drop." }
+    },
+    {
+      "@type": "Question",
+      "name": "How many Epic Games Mystery Games are there in December 2026?",
+      "acceptedAnswer": { "@type": "Answer", "text": "There are 16 mystery games: one on 10 December (free for a week), then a new game every day from 17 December to 31 December." }
+    },
+    {
+      "@type": "Question",
+      "name": "How long is each mystery game free?",
+      "acceptedAnswer": { "@type": "Answer", "text": "The 10 December game stays free for 7 days. Each daily game from 17 to 30 December is free for 24 hours. The final game on 31 December is free for 7 days." }
+    },
+    {
+      "@type": "Question",
+      "name": "Are there mystery games between 11 and 16 December?",
+      "acceptedAnswer": { "@type": "Answer", "text": "No. The first game stays free all week, and the daily drops begin on 17 December." }
+    },
+    {
+      "@type": "Question",
+      "name": "Is this the official Epic Games website?",
+      "acceptedAnswer": { "@type": "Answer", "text": "No. MysteryGames.live is a fan-made tracker and is not affiliated with or endorsed by Epic Games." }
+    }
+  ]
+}
+</script>
 
 <!-- Link previews for WhatsApp, Discord, Telegram & Instagram -->
 <meta property="og:type" content="website">
@@ -235,6 +268,13 @@
   .bit{position:absolute;width:8px;height:8px;left:50%;top:50%;pointer-events:none;animation:pop .9s steps(9) forwards}
   @keyframes pop{to{transform:translate(var(--dx),var(--dy));opacity:0}}
 
+  .info{padding:0 16px 56px;display:flex;justify-content:center}
+  .info-card{width:min(900px,100%);background:#f6f0df;color:#33241f;font-family:var(--sans);border-radius:18px;padding:clamp(18px,4vw,34px);font-size:16px;line-height:1.6}
+  .info-card h2{margin:0 0 10px;font-size:clamp(20px,3.4vw,28px);line-height:1.2;color:#8a1c1c}
+  .info-card h3{margin:22px 0 6px;font-size:17px;color:#33241f}
+  .info-card p{margin:0 0 10px}
+  .info-card ul{margin:0 0 10px;padding-left:20px}
+  .info-card a{color:#8a1c1c}
   footer{padding:0 20px 48px;text-align:center;color:#8f8cc8;font-size:16px}
 
   @media (max-width:560px){
@@ -379,6 +419,24 @@
     </div>
   </section>
 </main>
+
+<section class="info" aria-labelledby="about-title">
+  <div class="info-card">
+    <h2 id="about-title">Epic Games Mystery Games December 2026 – Daily Free Games Calendar</h2>
+    <p>Every December, Epic Games gives away free PC games in its holiday sale. This page is a simple calendar that tracks every mystery game of December 2026, with a live countdown to the next unlock and a list of the games already revealed. New games unlock at 9:30 PM IST (11 AM Eastern Time).</p>
+    <p>The schedule: one game on 10 December that stays free for a week, then a new game every day from 17 to 30 December (each free for 24 hours), and a final game on 31 December that stays free for 7 days. That makes 16 mystery games in total.</p>
+
+    <h3>Revealed games so far</h3>
+    <ul id="revealed-list"><li>No game has been revealed yet. Check back at 9:30 PM IST.</li></ul>
+
+    <h3>Frequently asked questions</h3>
+    <p><b>What time do the mystery games unlock in India?</b><br>At 9:30 PM IST every day, which is 11 AM Eastern Time.</p>
+    <p><b>How many mystery games are there in December 2026?</b><br>16 in total: one on 10 December, then one every day from 17 to 31 December.</p>
+    <p><b>How long is each game free?</b><br>The 10 December game is free for 7 days. Daily games from 17 to 30 December are free for 24 hours. The 31 December game is free for 7 days.</p>
+    <p><b>Are there games from 11 to 16 December?</b><br>No. The first game stays free all week and the daily drops start on 17 December.</p>
+    <p><b>Is this the official Epic Games website?</b><br>No. This is a fan-made tracker and is not affiliated with Epic Games.</p>
+  </div>
+</section>
 
 <footer>Fan-made tribute design. Not affiliated with or endorsed by Epic Games.</footer>
 
@@ -1043,6 +1101,23 @@ tick(); setInterval(tick, 1000);
   }
   seed(); addEventListener('resize', () => { seed(); if (still) draw(0); });
   if (still) draw(0); else requestAnimationFrame(loop);
+})();
+</script>
+<script>
+/* Fills the "Revealed games so far" list from CONFIG.games (only games that have a name). */
+(function () {
+  try {
+    var ul = document.getElementById('revealed-list');
+    var names = Object.keys(CONFIG.games).map(Number).sort(function (a, b) { return a - b; })
+      .filter(function (d) { return CONFIG.games[d] && CONFIG.games[d].name; });
+    if (!ul || !names.length) return;
+    ul.innerHTML = names.map(function (d) {
+      var s = String(CONFIG.games[d].name).replace(/[&<>"']/g, function (c) {
+        return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+      });
+      return '<li><b>December ' + d + ':</b> ' + s + '</li>';
+    }).join('');
+  } catch (e) {}
 })();
 </script>
 </body>
