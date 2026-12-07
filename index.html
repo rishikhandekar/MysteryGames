@@ -427,7 +427,19 @@
     <p>The schedule: one game on 10 December that stays free for a week, then a new game every day from 17 to 30 December (each free for 24 hours), and a final game on 31 December that stays free for 7 days. That makes 16 mystery games in total.</p>
 
     <h3>Revealed games so far</h3>
-    <ul id="revealed-list"><li>No game has been revealed yet. Check back at 9:30 PM IST.</li></ul>
+    <!-- Add one <li> per game when it is revealed, newest last. Example:
+         <li><b>December 10:</b> Game Title</li> -->
+    <ul id="revealed-list">
+      <li>No game has been revealed yet. The first drop is on 10 December at 9:30 PM IST.</li>
+    </ul>
+
+    <h3>Drop schedule (all times 9:30 PM IST)</h3>
+    <ul>
+      <li><b>10 December:</b> first mystery game, free for 7 days</li>
+      <li><b>11 to 16 December:</b> no new game</li>
+      <li><b>17 to 30 December:</b> a new game every day, each free for 24 hours</li>
+      <li><b>31 December:</b> final mystery game, free for 7 days</li>
+    </ul>
 
     <h3>Frequently asked questions</h3>
     <p><b>What time do the mystery games unlock in India?</b><br>At 9:30 PM IST every day, which is 11 AM Eastern Time.</p>
@@ -1101,23 +1113,6 @@ tick(); setInterval(tick, 1000);
   }
   seed(); addEventListener('resize', () => { seed(); if (still) draw(0); });
   if (still) draw(0); else requestAnimationFrame(loop);
-})();
-</script>
-<script>
-/* Fills the "Revealed games so far" list from CONFIG.games (only games that have a name). */
-(function () {
-  try {
-    var ul = document.getElementById('revealed-list');
-    var names = Object.keys(CONFIG.games).map(Number).sort(function (a, b) { return a - b; })
-      .filter(function (d) { return CONFIG.games[d] && CONFIG.games[d].name; });
-    if (!ul || !names.length) return;
-    ul.innerHTML = names.map(function (d) {
-      var s = String(CONFIG.games[d].name).replace(/[&<>"']/g, function (c) {
-        return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
-      });
-      return '<li><b>December ' + d + ':</b> ' + s + '</li>';
-    }).join('');
-  } catch (e) {}
 })();
 </script>
 </body>
