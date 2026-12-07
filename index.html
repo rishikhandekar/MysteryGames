@@ -96,6 +96,15 @@
   .cell{position:relative;aspect-ratio:1/.88;padding:0;margin:0;border:2px solid transparent;border-radius:11px;background:none;color:inherit;font:inherit;
     display:flex;flex-direction:column;align-items:center;justify-content:center}
   .cell.blank{border:0}
+  /* Get Free Games button (next to 31 Dec) */
+  .get-free{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;text-decoration:none;
+    grid-column:span 3;aspect-ratio:auto;flex-direction:row;padding:4px;border-radius:11px;border:2px solid #7a1010;background:linear-gradient(180deg,#ffd23f,#f6a30f);color:#3a1404;
+    font-family:var(--sans);font-weight:800;font-size:clamp(11px,2.4vw,22px);line-height:1.15;box-shadow:0 4px 0 #a86a00,0 0 0 3px #fff3dc,0 0 14px 4px rgba(255,200,40,.85);
+    animation:getfree 1s steps(2) infinite alternate;z-index:2}
+  .get-free:hover{filter:brightness(1.08);transform:translateY(-2px)}
+  .get-free .arr{font-size:1.3em}
+  @keyframes getfree{from{transform:scale(1)}to{transform:scale(1.03)}}
+
   .cell .num{position:absolute;top:5px;left:8px;font-weight:800;font-size:clamp(11px,2.2vw,20px);line-height:1;color:#2d1f1a}
   .cell.sale{background:#ece3d0;border-color:#d9cdb4}
   .cell.sale .num{color:#a99f8a}
@@ -651,6 +660,15 @@ for (let d = 1; d <= daysInMonth; d++){
   if (liveSet.has(d)) cell.insertAdjacentHTML('beforeend', '<i class="dot" title="We stream live"></i>');
   if (nowIST.getUTCFullYear() === year && nowIST.getUTCMonth() === month && nowIST.getUTCDate() === d) cell.classList.add('today');
   grid.appendChild(cell);
+  if (d === 31){
+    const gf = document.createElement('a');
+    gf.className = 'get-free';
+    gf.href = 'https://youtu.be/lKlZwYsXMjY?si=3KrPC8KtZX_Rt2Os';
+    gf.target = '_blank';
+    gf.rel = 'noopener noreferrer';
+    gf.innerHTML = '<span class="arr">\u25B6</span><span>Get Free Games</span>';
+    grid.appendChild(gf);
+  }
 }
 
 function stateOf(p, now){ return now < p.start ? 'locked' : (now < p.end ? 'live' : 'ended'); }
