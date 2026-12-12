@@ -97,10 +97,10 @@
   :focus-visible{outline:4px solid var(--gold);outline-offset:3px}
 
   /* ---------- Hero: the wrapped gift ---------- */
-  .hero{--bw:clamp(260px,36vw,440px);position:relative;min-height:max(100svh,780px);overflow:hidden}
-  .ribbon-h{position:absolute;left:0;right:0;top:60%;height:clamp(34px,6.5vw,60px);transform:translateY(-50%);
+  .hero{--bw:clamp(260px,36vw,440px);--ry:calc(60% + 48px);position:relative;min-height:max(100svh,830px);overflow:hidden}
+  .ribbon-h{position:absolute;left:0;right:0;top:var(--ry);height:clamp(34px,6.5vw,60px);transform:translateY(-50%);
     background:linear-gradient(var(--ribbon-lt) 0 18%,var(--ribbon) 18% 82%,var(--ribbon-dk) 82%);}
-  .ribbon-v{position:absolute;left:50%;top:60%;bottom:0;width:clamp(34px,6.5vw,60px);transform:translateX(-50%);
+  .ribbon-v{position:absolute;left:50%;top:var(--ry);bottom:0;width:clamp(34px,6.5vw,60px);transform:translateX(-50%);
     background:linear-gradient(90deg,var(--ribbon-lt) 0 18%,var(--ribbon) 18% 82%,var(--ribbon-dk) 82%);}
   .hero-text{position:relative;z-index:2;text-align:center;padding:clamp(28px,6vh,64px) 20px 0}
   h1{margin:0;font-family:var(--display);font-weight:400;font-size:clamp(26px,min(7vw,8.5vh),84px);line-height:1.2;
@@ -110,10 +110,10 @@
     font-family:var(--display);font-size:12px;text-decoration:none;
     box-shadow:0 -4px 0 0 var(--gold),0 4px 0 0 var(--gold),-4px 0 0 0 var(--gold),4px 0 0 0 var(--gold),0 8px 0 0 var(--gold-dk)}
   .btn:hover{transform:translateY(2px)}
-  .bow{position:absolute;z-index:3;left:50%;top:60%;width:var(--bw);transform:translate(-50%,-30.5%);image-rendering:pixelated;
+  .bow{position:absolute;z-index:3;left:50%;top:var(--ry);width:var(--bw);transform:translate(-50%,-30.5%);image-rendering:pixelated;
     filter:drop-shadow(0 8px 0 rgba(12,10,43,.6))}
   .bow svg{display:block;width:100%;height:auto}
-  .tag-wrap{position:absolute;z-index:4;left:50%;top:calc(60% + var(--bw) * .1);width:0}
+  .tag-wrap{position:absolute;z-index:4;left:50%;top:calc(var(--ry) + var(--bw) * .1);width:0}
   .tag{position:absolute;left:0;top:0;width:clamp(96px,12vw,140px);aspect-ratio:1/1.6;background:var(--gold);color:var(--deep);
     transform-origin:50% 0;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
     clip-path:polygon(14% 0,86% 0,100% 8%,100% 100%,0 100%,0 8%);
