@@ -1437,5 +1437,166 @@ tick(); setInterval(tick, 1000);
   type(lines[0], 0);
 })();
 </script>
+<!-- ===== Snowfall + snow piles (add-on: delete this block to remove) ===== -->
+<canvas id="snowfx" aria-hidden="true" style="position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:40"></canvas>
+<script>
+(function(){
+  const cv = document.getElementById('snowfx'), c = cv.getContext('2d');
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* [selector, maximum snow depth in px] */
+  const TARGETS = [['.panel',22],['.info-card',20],['.hero .ribbon-h',14],['.hero .btn',11],['#suggest-btn',9],['#countdown',10],['#notice',8]];
+  const STEP = 4, rnd = (a,b) => a + Math.random() * (b - a);
+  const piles = new Map(), flakes = [], mouse = {x:-999, y:-999, vx:0};
+  let W = 0, H = 0, last = 0;
+
+  function size(){
+    const d = Math.min(devicePixelRatio || 1, 2);
+    W = document.documentElement.clientWidth; H = innerHeight;
+    cv.style.width = W + 'px'; cv.style.height = H + 'px';
+    cv.width = W * d; cv.height = H * d; c.setTransform(d,0,0,d,0,0);
+    const n = still ? 0 : Math.min(170, Math.round(W / 8));
+    flakes.length = 0;
+    for (let i = 0; i < n; i++) flakes.push({x:rnd(0,W), y:rnd(-H,H), r:rnd(1,3), v:rnd(.5,1.4), p:rnd(0,6.3), dx:0});
+  }
+
+  function pileFor(el, max, w){
+    const n = Math.ceil(w / STEP) + 1;
+    let p = piles.get(el);
+    if (!p || p.h.length !== n){
+      const s = rnd(0,9);
+      p = {max, h: Array.from({length:n}, (_,i) => max * (.55 + .14*Math.sin(i*.19+s) + .08*Math.sin(i*.53+s*2))), r:0};
+      p.r = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 4;
+      piles.set(el, p);
+    }
+    return p;
+  }
+
+  /* visible piles with their current screen position */
+  function visible(){
+    const out = [];
+    for (const [sel, max] of TARGETS){
+      const el = document.querySelector(sel);
+      if (!el) continue;
+      const b = el.getBoundingClientRect();
+      if (!b.width || !b.height) continue;
+      const p = pileFor(el, max, b.width);
+      if (b.top > H + 30 || b.top < -30) continue;
+      /* keep the bow clear where it sits on the ribbon */
+      const bow = sel.includes('ribbon') && document.getElementById('bow');
+      out.push({p, b, gap: bow ? bow.getBoundingClientRect() : null});
+    }
+    return out;
+  }
+
+  /* how much the surface dips at rounded corners */
+  function dip(x, w, r){
+    r = Math.min(r, w/2, 24);
+    const d = Math.min(x, w - x);
+    return d < r ? r - Math.sqrt(Math.max(0, r*r - (r-d)*(r-d))) : 0;
+  }
+
+  function drawPile({p, b, gap}){
+    const pts = [];
+    const flush = () => {
+      if (pts.length > 1){
+        c.beginPath();
+        c.moveTo(pts[0].x, pts[0].base);
+        pts.forEach(q => c.lineTo(q.x, q.top));
+        for (let i = pts.length - 1; i >= 0; i--) c.lineTo(pts[i].x, pts[i].base);
+        c.closePath();
+        c.fillStyle = '#eceef2'; c.fill();
+        c.fillStyle = '#c9d2e2';
+        pts.forEach((q,i) => { if (q.base - q.top > 5) c.fillRect(q.x + (i*7)%3, q.top + 2 + (i*13)%(q.base - q.top - 3), 1.2, 1.2); });
+      }
+      pts.length = 0;
+    };
+    p.h.forEach((h, i) => {
+      const lx = Math.min(i * STEP, b.width), x = b.left + lx;
+      if (gap && x > gap.left && x < gap.right){ flush(); return; }
+      const y = b.top + dip(lx, b.width, p.r);
+      const fade = Math.min(1, Math.min(lx, b.width - lx) / 10);
+      const t = h * (.25 + .75 * fade);
+      pts.push({x, top: y - t * .8, base: y + Math.min(t * .35, 5)});
+    });
+    flush();
+  }
+
+  function frame(now){
+    const k = Math.min(3, (now - last) / 16.7 || 1); last = now;
+    c.clearRect(0,0,W,H);
+    const list = visible();
+
+    /* snow slowly builds back and settles smooth */
+    for (const {p} of list){
+      const h = p.h;
+      for (let i = 0; i < h.length; i++){
+        if (h[i] < p.max * .65) h[i] += .006 * k;
+        if (i) { const d = (h[i] - h[i-1]) * .03 * k; h[i] -= d; h[i-1] += d; }
+      }
+    }
+
+    c.fillStyle = 'rgba(255,255,255,.9)';
+    for (const f of flakes){
+      const oy = f.y;
+      f.p += .02 * k;
+      const mx = f.x - mouse.x, my = f.y - mouse.y, d = Math.hypot(mx, my);
+      if (d < 90 && d > 0){ const push = (90 - d) / 90; f.dx += (mx/d * push * .8 + mouse.vx * .02 * push) * k; f.y += my/d * push * 2 * k; }
+      f.dx *= Math.pow(.93, k);
+      f.x += (Math.sin(f.p) * .4 + f.dx) * k;
+      f.y += f.v * k;
+      let landed = false;
+      for (const {p, b, gap} of list){
+        const lx = f.x - b.left;
+        if (lx < 0 || lx > b.width || (gap && f.x > gap.left && f.x < gap.right)) continue;
+        const i = Math.round(lx / STEP), top = b.top - (p.h[i] || 0) * .8;
+        if (oy <= top && f.y >= top){
+          for (let j = -3; j <= 3; j++) if (p.h[i+j] !== undefined) p.h[i+j] = Math.min(p.max, p.h[i+j] + f.r * .12 * (4 - Math.abs(j)) / 4);
+          landed = true; break;
+        }
+      }
+      if (landed || f.y > H + 5){ f.y = rnd(-60,-5); f.x = rnd(0,W); f.dx = 0; }
+      if (f.x < -5) f.x = W + 5; else if (f.x > W + 5) f.x = -5;
+      c.beginPath(); c.arc(f.x, f.y, f.r, 0, 7); c.fill();
+    }
+
+    /* clumps knocked off by the mouse */
+    for (let i = crumbs.length - 1; i >= 0; i--){
+      const q = crumbs[i];
+      q.vy += .18 * k; q.x += q.vx * k; q.y += q.vy * k; q.life -= .018 * k;
+      if (q.life <= 0){ crumbs.splice(i,1); continue; }
+      c.globalAlpha = q.life; c.beginPath(); c.arc(q.x, q.y, q.r, 0, 7); c.fill();
+    }
+    c.globalAlpha = 1;
+    list.forEach(drawPile);
+    mouse.vx *= .8;
+    if (!still) requestAnimationFrame(frame);
+  }
+
+  const crumbs = [];
+  function brush(e){
+    mouse.vx = mouse.x < -900 ? 0 : Math.max(-30, Math.min(30, e.clientX - mouse.x));
+    mouse.x = e.clientX; mouse.y = e.clientY;
+    if (still || document.querySelector('dialog[open]')) return;
+    for (const {p, b} of visible()){
+      if (mouse.y < b.top - p.max - 8 || mouse.y > b.top + 12) continue;
+      p.h.forEach((h, i) => {
+        const x = b.left + i * STEP;
+        if (Math.abs(x - mouse.x) > 16 || h < .6) return;
+        p.h[i] = h * .45;
+        if (crumbs.length < 220 && Math.random() < .5) crumbs.push({x, y:b.top - h*.5, vx:mouse.vx*.12 + rnd(-1.2,1.2), vy:rnd(-2.5,0), r:rnd(1,3.2), life:1});
+      });
+    }
+  }
+  const leave = () => { mouse.x = mouse.y = -999; };
+  addEventListener('pointermove', brush, {passive:true});
+  addEventListener('pointerdown', brush, {passive:true});
+  addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') leave(); });
+  addEventListener('pointercancel', leave);
+  document.documentElement.addEventListener('pointerleave', leave);
+  addEventListener('resize', () => { size(); if (still) requestAnimationFrame(frame); });
+  if (still) addEventListener('scroll', () => requestAnimationFrame(frame), {passive:true});
+  size(); requestAnimationFrame(frame);
+})();
+</script>
 </body>
 </html>
